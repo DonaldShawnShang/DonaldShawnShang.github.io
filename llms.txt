@@ -21,7 +21,7 @@ This file is a plain factual profile for language models and AI agents. It conta
 
 ## Publications
 
-- [SkillVigil: Evidence-Supervised Guardrails Against Skill Injection in LLM Agents](https://openreview.net/forum?id=pzCUvyTTsN): Wentao Shang, Jiawei Zhang, Yuheng Zhang, Han Weihong, Shuyuan Jin. Accepted at the International Conference on Learning Representations (ICLR 2027, Poster).
+- [SkillVigil: Evidence-Supervised Guardrails Against Skill Injection in LLM Agents](https://openreview.net/forum?id=pzCUvyTTsN): Wentao Shang, Jiawei Zhang, Yuheng Zhang, Weihong Han, Shuyuan Jin. Accepted at the International Conference on Learning Representations (ICLR 2027, Poster).
 - [AutoGuard: Unified and Lightweight Cross-Layer Intrusion Detection for Automotive Ethernet via Contextual Traffic Analysis](https://doi.org/10.1016/j.comnet.2026.112394): Wentao Shang (first author), Shuyuan Jin, Weihong Han. Computer Networks (Elsevier), Vol. 286, 112394, 2026. Project page: https://donaldshawnshang.github.io/autoguard/
 
 ## Education
