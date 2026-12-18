@@ -89,7 +89,7 @@
           研究方向为<b>人工智能安全</b>，重点关注大模型智能体安全。
         </p>
         <ul class="interests">
-          <li><b>当前重点：<a href="/zh/demo/" title="看 30 秒演示">大模型智能体安全</a>。</b>智能体会读取不可信内容并通过工具执行操作，因此可能被注入的指令操纵。我研究这类攻击在真实场景中如何发生，以及如何检测和阻止它们。</li>
+          <li><b>当前重点：<a href="/zh/demo/" title="看 30 秒演示">大模型智能体安全</a>。</b>智能体会读取不可信内容并通过工具执行操作，因此可能被注入的指令操纵。我研究这类攻击在真实场景中如何发生，以及如何检测和阻止它们。我们的工作 <a href="#pub-skillvigil">SkillVigil</a>（ICLR 2027）聚焦第三方技能中的指令注入。</li>
           <li><b>此前工作：<a href="/zh/autoguard/" title="AutoGuard 项目页">车载网络安全</a>。</b>面向车载以太网的轻量级跨层入侵检测，成果为 <a href="#pub-autoguard">AutoGuard</a>（<i>Computer Networks</i>，2026）。</li>
         </ul>
         <p>
@@ -103,6 +103,7 @@
       <section id="news">
         <h2 class="section-title"><span class="emoji" aria-hidden="true">🎉</span>动态</h2>
         <ul class="dated">
+          <li><span class="date">2026.12：</span>论文 <a href="#pub-skillvigil">SkillVigil</a> 被 <i>ICLR 2027</i> 录用（Poster）。</li>
           <li><span class="date">2026.05：</span>论文 <a href="#pub-autoguard">AutoGuard</a> 发表于 <i>Computer Networks</i>（Elsevier，CCF-B）。</li>
           <li><span class="date">2025.09：</span>加入鹏城实验室新型网络部，作为联合培养博士生开展科研工作。</li>
           <li><span class="date">2024.09：</span>进入中山大学计算机学院攻读工程博士学位。</li>
@@ -112,6 +113,36 @@
       <!-- ============ 论文成果 ============ -->
       <section id="publications">
         <h2 class="section-title"><span class="emoji" aria-hidden="true">📝</span>论文成果</h2>
+
+        <article class="paper-box" id="pub-skillvigil">
+          <a class="paper-box-image" href="/assets/img/skillvigil-overview.webp" target="_blank" rel="noopener" title="查看大图">
+            <span class="badge">ICLR 2027</span>
+            <img src="/assets/img/skillvigil-overview-thumb.webp" width="960" height="499" loading="lazy"
+                 alt="SkillVigil 在技能文档中标出注入指令，并在智能体执行日志中定位到对应的第 00003 号工具调用。">
+          </a>
+          <div class="paper-box-text">
+            <h3 class="paper-title"><a href="https://openreview.net/forum?id=pzCUvyTTsN">SkillVigil: Evidence-Supervised Guardrails Against Skill Injection in LLM Agents</a></h3>
+            <p class="paper-authors"><span class="me">Wentao&nbsp;Shang</span>, Jiawei&nbsp;Zhang, Yuheng&nbsp;Zhang, Han&nbsp;Weihong, Shuyuan&nbsp;Jin</p>
+            <p class="paper-venue"><a href="https://iclr.cc/Conferences/2027"><i>International Conference on Learning Representations</i></a> (ICLR 2027)<span class="tag">Poster</span></p>
+            <p class="paper-tldr"><b>简介：</b>SkillVigil 用同一个模型在运行前筛查第三方技能中的注入指令，运行后审计智能体日志，标出相关的工具调用并引用原文作为证据。</p>
+            <p class="paper-links">
+              <a href="https://openreview.net/pdf?id=pzCUvyTTsN">Paper</a><span class="sep">|</span><a href="https://openreview.net/forum?id=pzCUvyTTsN">OpenReview</a><span class="sep">|</span><button type="button" data-bib="bib-skillvigil" aria-expanded="false" aria-controls="bib-skillvigil">BibTeX</button>
+            </p>
+            <div class="bibtex" id="bib-skillvigil" hidden>
+              <button type="button" class="copy" data-done="已复制">复制</button>
+<pre>@inproceedings{shang2027skillvigil,
+  title     = {{SkillVigil}: Evidence-Supervised Guardrails
+               Against Skill Injection in {LLM} Agents},
+  author    = {Shang, Wentao and Zhang, Jiawei and Zhang, Yuheng
+               and Han, Weihong and Jin, Shuyuan},
+  booktitle = {The Fifteenth International Conference
+               on Learning Representations},
+  year      = {2027},
+  url       = {https://openreview.net/forum?id=pzCUvyTTsN}
+}</pre>
+            </div>
+          </div>
+        </article>
 
         <article class="paper-box" id="pub-autoguard">
           <a class="paper-box-image" href="/assets/img/autoguard-overview.webp" target="_blank" rel="noopener" title="查看大图">
@@ -178,7 +209,7 @@
 
   <footer class="footer">
     <span>&copy; 2026 尚文韬</span>
-    <span>给 AI Agent：<a href="/llms.txt">llms.txt</a> · 按 <kbd>`</kbd> 打开终端 · 最后更新：2026 年 10 月</span>
+    <span>给 AI Agent：<a href="/llms.txt">llms.txt</a> · 按 <kbd>`</kbd> 打开终端 · 最后更新：2026 年 12 月</span>
   </footer>
 
   <!-- Visitor map (MapMyVisitors): replace SITE_TOKEN with the token from mapmyvisitors.com, then remove the comment markers.

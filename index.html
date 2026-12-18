@@ -116,7 +116,7 @@
           I work on <b>AI security</b>, with a focus on the security of LLM-based agents.
         </p>
         <ul class="interests">
-          <li><b>Current focus: <a href="/demo/" title="Try a 30-second demo">LLM agent security</a>.</b> Agents that read untrusted content and act through tools can be steered by injected instructions. I study how these attacks work in practice, and how to detect and stop them.</li>
+          <li><b>Current focus: <a href="/demo/" title="Try a 30-second demo">LLM agent security</a>.</b> Agents that read untrusted content and act through tools can be steered by injected instructions. I study how these attacks work in practice, and how to detect and stop them. Our work on <a href="#pub-skillvigil">SkillVigil</a> (ICLR 2027) focuses on third-party skills.</li>
           <li><b>Previously: <a href="/autoguard/" title="AutoGuard project page">in-vehicle network security</a>.</b> Lightweight cross-layer intrusion detection for Automotive Ethernet, published as <a href="#pub-autoguard">AutoGuard</a> (<i>Computer Networks</i>, 2026).</li>
         </ul>
         <p>
@@ -132,6 +132,7 @@
       <section id="news">
         <h2 class="section-title"><span class="emoji" aria-hidden="true">🎉</span>News</h2>
         <ul class="dated">
+          <li><span class="date">2026.12:</span> Our paper <a href="#pub-skillvigil">SkillVigil</a> was accepted to <i>ICLR 2027</i> (Poster).</li>
           <li><span class="date">2026.05:</span> Our paper <a href="#pub-autoguard">AutoGuard</a> is published in <i>Computer Networks</i> (Elsevier, CCF-B).</li>
           <li><span class="date">2025.09:</span> Joined Pengcheng Laboratory (Department of New Networks) as a joint doctoral student.</li>
           <li><span class="date">2024.09:</span> Started my D.Eng. at the School of Computer Science and Engineering, Sun Yat-sen University.</li>
@@ -141,6 +142,36 @@
       <!-- ============ Publications ============ -->
       <section id="publications">
         <h2 class="section-title"><span class="emoji" aria-hidden="true">📝</span>Publications</h2>
+
+        <article class="paper-box" id="pub-skillvigil">
+          <a class="paper-box-image" href="/assets/img/skillvigil-overview.webp" target="_blank" rel="noopener" title="View full-size figure">
+            <span class="badge">ICLR 2027</span>
+            <img src="/assets/img/skillvigil-overview-thumb.webp" width="960" height="499" loading="lazy"
+                 alt="SkillVigil flags an injected instruction in a skill document and identifies the matching tool call as event 00003 in the agent’s execution log.">
+          </a>
+          <div class="paper-box-text">
+            <h3 class="paper-title"><a href="https://openreview.net/forum?id=pzCUvyTTsN">SkillVigil: Evidence-Supervised Guardrails Against Skill Injection in LLM Agents</a></h3>
+            <p class="paper-authors"><span class="me">Wentao&nbsp;Shang</span>, Jiawei&nbsp;Zhang, Yuheng&nbsp;Zhang, Han&nbsp;Weihong, Shuyuan&nbsp;Jin</p>
+            <p class="paper-venue"><a href="https://iclr.cc/Conferences/2027"><i>International Conference on Learning Representations</i></a> (ICLR 2027)<span class="tag">Poster</span></p>
+            <p class="paper-tldr"><b>TL;DR:</b> One model screens third-party skills for injected instructions before an agent loads them, then audits the execution log to identify and quote the tool calls that carried them out.</p>
+            <p class="paper-links">
+              <a href="https://openreview.net/pdf?id=pzCUvyTTsN">Paper</a><span class="sep">|</span><a href="https://openreview.net/forum?id=pzCUvyTTsN">OpenReview</a><span class="sep">|</span><button type="button" data-bib="bib-skillvigil" aria-expanded="false" aria-controls="bib-skillvigil">BibTeX</button>
+            </p>
+            <div class="bibtex" id="bib-skillvigil" hidden>
+              <button type="button" class="copy" data-done="Copied">Copy</button>
+<pre>@inproceedings{shang2027skillvigil,
+  title     = {{SkillVigil}: Evidence-Supervised Guardrails
+               Against Skill Injection in {LLM} Agents},
+  author    = {Shang, Wentao and Zhang, Jiawei and Zhang, Yuheng
+               and Han, Weihong and Jin, Shuyuan},
+  booktitle = {The Fifteenth International Conference
+               on Learning Representations},
+  year      = {2027},
+  url       = {https://openreview.net/forum?id=pzCUvyTTsN}
+}</pre>
+            </div>
+          </div>
+        </article>
 
         <article class="paper-box" id="pub-autoguard">
           <a class="paper-box-image" href="/assets/img/autoguard-overview.webp" target="_blank" rel="noopener" title="View full-size figure">
@@ -207,7 +238,7 @@
 
   <footer class="footer">
     <span>&copy; 2026 Wentao (Donald) Shang</span>
-    <span>For AI agents: <a href="/llms.txt">llms.txt</a> · Press <kbd>`</kbd> for a terminal · Last updated: Oct 2026</span>
+    <span>For AI agents: <a href="/llms.txt">llms.txt</a> · Press <kbd>`</kbd> for a terminal · Last updated: Dec 2026</span>
   </footer>
 
   <!-- Visitor map (MapMyVisitors): replace SITE_TOKEN with the token from mapmyvisitors.com, then remove the comment markers.

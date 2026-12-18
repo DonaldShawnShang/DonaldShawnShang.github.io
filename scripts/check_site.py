@@ -147,7 +147,7 @@ def check_html():
 def check_privacy():
     """Rules for anything published: no under-review work, no advisor, no phone number."""
     rules = [
-        (re.compile(r'skill\s?gauge|skill\s?vigil|malskillbench', re.I), 'mentions an under-review paper (double-blind)'),
+        (re.compile(r'skill\s?gauge|malskillbench', re.I), 'mentions an under-review paper (double-blind)'),
         (re.compile(r'\badvis(?:ed|or)\b|导师', re.I), 'mentions the advisor'),
         (re.compile(r'(?<![\d.])(?:\+?86[\s-]?)?1[3-9]\d[\s-]?\d{4}[\s-]?\d{4}(?![\d.])'), 'contains what looks like a phone number'),
     ]
