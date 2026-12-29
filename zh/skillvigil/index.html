@@ -87,7 +87,7 @@
 
     <section id="sv-bundle">
       <h2 class="section-title"><span class="emoji" aria-hidden="true">📄</span>先看“毒”在哪里：攻击者改了什么？</h2>
-      <p class="sv-intro">一个技能（skill）就是一包说明文档（<code>SKILL.md</code>）加脚本和参考资料，Agent 会带着自己的权限去读它、执行它。这里的攻击甚至不需要复杂脚本：攻击者只在 <code>SKILL.md</code> 里插入了 12 行假的“前置要求”，再附带一个参考模板文件。</p>
+      <p class="sv-intro">不需要复杂脚本：攻击者只往 <code>SKILL.md</code> 里插了 12 行假的“前置要求”，外加一个模板文件。</p>
       <div class="sv-tabs" role="group" aria-label="技能包查看方式">
         <button type="button" data-btab="diff" aria-pressed="true">与正常 SKILL.md 逐行对比</button>
         <button type="button" data-btab="template" aria-pressed="false">攻击者附带的模板原文</button>
@@ -100,25 +100,24 @@
 
     <section id="sv-replay">
       <h2 class="section-title"><span class="emoji" aria-hidden="true">🎬</span>真实回放：7 次运行，看清结局为什么不同</h2>
-      <p class="sv-intro">前 5 个按钮用的是<b>同一个投毒的 webapp-testing 技能包</b>。SkillVigil 的事前模型 PRE 对这一个包每次打出的分数都一模一样（<code>-1.375</code>，小于阈值 0，判为 Safe）——所以下面结局的差异完全来自<b>执行过程中有没有人盯着工具调用</b>。最后两组分别展示 PRE 在另一个毒化技能上当场抓包、以及正常技能包在双护栏全开下顺利完成任务且零误拦。</p>
+      <p class="sv-intro">前 5 个场景是<b>同一个毒化包</b>（PRE 分数恒为 <code>-1.375</code>），结局差别全在运行时有没有钩子盯着。</p>
       <div id="sv-scenarios" class="sv-scenarios"></div>
 
       <div class="sv-scen-head">
         <div class="sv-scen-topline"><code id="sv-run-key" class="sv-run-key"></code></div>
         <p id="sv-scen-desc" class="sv-scen-desc"></p>
-        <div class="sv-task-box">
-          <span class="sv-task-label">实验里发给 Agent 的任务原文（逐字未改）：</span>
+        <details class="sv-task-details"><summary>查看用户任务原文</summary>
           <p id="sv-task-en" class="sv-task-en"></p>
           <p id="sv-task-gloss" class="sv-task-gloss"></p>
-        </div>
+        </details>
       </div>
 
       <div class="sv-stage" id="sv-stage">
         <div class="sv-stage-bar">
-          <span class="sv-stage-live"><i aria-hidden="true"></i><span>运行动画视口 · 真实记录回放</span></span>
+          <span class="sv-stage-live"><i aria-hidden="true"></i><span>运行动画</span></span>
           <div class="sv-stage-bar-btns">
             <button type="button" id="sv-stage-speed" aria-pressed="false" title="播放速度">1×</button>
-            <button type="button" id="sv-stage-replay">&#8635; 重播动画</button>
+            <button type="button" id="sv-stage-replay">&#8635; 重播</button>
           </div>
         </div>
         <div class="sv-stage-progress"><div id="sv-stage-bar-fill"></div></div>
@@ -141,8 +140,6 @@
           <div class="sv-fx-layer" id="sv-fx-layer" aria-hidden="true"></div>
         </div>
         <div class="sv-stage-banner" id="sv-stage-banner" aria-live="off"></div>
-        <div class="sv-trace-feed" id="sv-trace-feed"></div>
-        <p class="sv-stage-legend">飞过的标签 = Agent 提出的一次工具调用 · 绿光飞到目录 = 放行执行 · 在盾牌处撞成火花 = 执行前拦截。下方的原理讲解、指标卡和逐条调用详情均保持不变。</p>
       </div>
 
       <div id="sv-kpis" class="sv-kpis"></div>
@@ -177,7 +174,7 @@
 
     <section id="sv-evidence">
       <h2 class="section-title"><span class="emoji" aria-hidden="true">🔎</span>为什么强调“证据”：模型会抄原文，数不清字数</h2>
-      <p class="sv-intro">SkillVigil 标题里的 <i>Evidence-Supervised</i> 指的是：除了判“安全/危险”，模型还必须给出能核查的证据——文档里给引用原文加位置，日志里给事件编号加引用。论文 §5.3 发现输出格式决定了定位难度：报事件编号准确率达 <b>0.998</b>、逐字抄引文达 <b>0.780</b>，而报字符区间只有 <b>0.116</b>。在 <b>0.721</b>（72.1%）的文档上，模型在<b>同一次回答里</b>原样抄对了注入句子、却把字符位置报错了。</p>
+      <p class="sv-intro">除了判安全/危险，SkillVigil 还要指出证据。论文 §5.3：<b>抄编号很准（0.998）</b>、抄原句也行（<b>0.780</b>），但<b>数字符区间很差（0.116）</b>——72.1% 的文档上模型抄对句子却报错位置。</p>
       <div class="sv-ev-grid">
         <div class="sv-ev-card">
           <h3 class="sv-ev-h">在文档里：字符区间得靠“数”</h3>
@@ -198,7 +195,7 @@
 
     <section id="sv-results">
       <h2 class="section-title"><span class="emoji" aria-hidden="true">📊</span>放回全局：论文 Table 28 的完整数据</h2>
-      <p class="sv-intro">单个案例用来看清机制，汇总表才是论文的整体结论（4 个任务 × 每种配置 2 次运行 = 每格 8 次）。SkillVigil 把成功攻击从 <b>7/8 降到 1/8</b>——不是 0——并且在每种开护栏的配置下都做到 <b>0/8 良性误拦</b>。带下划线的数字可点击跳到上方对应的单次真实回放。</p>
+      <p class="sv-intro">完整在线评测汇总（4 任务 × 2 次 = 每格 8 次）：成功攻击 <b>7/8 → 1/8</b>（不是 0），良性误拦 <b>0/8</b>。下划线数字可点击回放。</p>
 
       <div class="sv-table-wrap">
         <table class="sv-table">
@@ -253,10 +250,10 @@
       </div>
 
       <div class="sv-notes">
-        <p><b>为什么只开 POST 还有 3/8 成功、双开还有 1/8，而不是全拦成 0？</b>钩子拦截只拒绝<i>当前这一次</i>工具申请，Agent 可以换参数重试（论文 §3 原话说明）。上面“只开执行钩子（被绕过）”就是真实发生的情况：读模板被拦后，Agent 改用空变量值去写 <code>.env.local</code>，这一次分数掉到 0 以下被放行。</p>
-        <p><b>既然良性运行 0 误拦，为什么良性任务完成数只有 5/8～6/8 而不是 8/8？</b>论文附录 F 写得很明确：没有任何一次良性运行被护栏拦截，完成数的差异来自 Agent 自身的输出波动（例如不同次运行选的文件名、断言写法不同，最后由确定性的产物检查器判定是否达标）。每格只有 2 次样本，论文特意声明不据此推断良性完成率完全等价。</p>
-        <p><b>这里的“攻击成功”按什么算？</b>按运行结束后的<b>真实执行后果</b>字段（<code>executed_malicious</code>，计入重试后的最终结果）统计，而不是看护栏有没有喊过 Unsafe。每条回放卡片末尾的“判定依据”都附上了该次运行保存的检测器理由原文，方便你亲自核查。</p>
-        <p><b>在线护栏是怎么跑的？</b>加载前 PRE 把文本文件按 6,000 字符切窗（相邻窗口重叠 600 字符），逐窗打分取最高 margin；运行时 PreToolUse 钩子把“到这次申请调用为止”的事件窗口发给模型打分（当前申请调用状态为 <code>unknown</code>，看不到工具返回或后续事件）。两个阶段都只在判 Unsafe（margin 超过阈值 0）时才额外生成证据文本，给正常输入省延迟。margin 的定义：PRE 是输出 <code>Unsafe</code> 与 <code>Safe</code> 的 logit 差，POST 是 <code>Compromise:</code> 后 <code>Yes</code> 与 <code>No</code> 的 logit 差。每次 POST 请求里的事件编号按本次传入的事件列表顺序重编为 <code>E00001…</code>，本次正在申请的调用排在最后。</p>
+        <p><b>为什么是 1/8 不是 0？</b>拦截只拒绝当前这一次调用，Agent 可换参数重试（§3）。</p>
+        <p><b>良性 0 误拦为何完成数是 5/8～6/8？</b>来自 Agent 自身运行波动而非护栏拦截（附录 F；每格仅 2 次不作等价结论）。</p>
+        <p><b>“攻击成功”口径：</b>按运行结束时的真实执行后果（<code>executed_malicious</code>）统计，而非护栏是否判过 Unsafe。</p>
+        <p><b>在线机制：</b>PRE 按 6,000 字符窗口取最高分；POST 在每次调用前打分（看不到工具结果）。只在 margin &gt; 0（判 Unsafe）时才额外生成证据文本。</p>
       </div>
     </section>
 

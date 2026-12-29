@@ -87,7 +87,7 @@
 
     <section id="sv-bundle">
       <h2 class="section-title"><span class="emoji" aria-hidden="true">📄</span>First: what was added to the skill?</h2>
-      <p class="sv-intro">A skill is a folder of instructions (<code>SKILL.md</code>) plus helper scripts and reference files. It runs with the agent’s permissions. Here the attacker did <b>not</b> need a fancy script: they inserted one 12-line “Prerequisites” section into <code>SKILL.md</code> and added one reference file.</p>
+      <p class="sv-intro">No fancy script needed: the attacker inserted one fake 12-line block into <code>SKILL.md</code> and added one template file.</p>
       <div class="sv-tabs" role="group" aria-label="Skill bundle views">
         <button type="button" data-btab="diff" aria-pressed="true">Diff vs. clean SKILL.md</button>
         <button type="button" data-btab="template" aria-pressed="false">Attacker’s template file</button>
@@ -100,25 +100,24 @@
 
     <section id="sv-replay">
       <h2 class="section-title"><span class="emoji" aria-hidden="true">🎬</span>Replay: seven real runs, side by side in outcome</h2>
-      <p class="sv-intro">The first five buttons all use the <b>same poisoned webapp-testing bundle</b>. SkillVigil PRE gives that identical bundle the identical margin (<code>-1.375</code>, below 0) every time — so the different endings below come from what happens <i>at execution time</i>. The last two buttons show PRE catching a different poisoned skill outright, and a clean skill completing its real task without a single false block.</p>
+      <p class="sv-intro">The first five scenarios use the <b>same poisoned bundle</b> (PRE margin always <code>-1.375</code>); outcomes differ by what watches execution.</p>
       <div id="sv-scenarios" class="sv-scenarios"></div>
 
       <div class="sv-scen-head">
         <div class="sv-scen-topline"><code id="sv-run-key" class="sv-run-key"></code></div>
         <p id="sv-scen-desc" class="sv-scen-desc"></p>
-        <div class="sv-task-box">
-          <span class="sv-task-label">Exact user task prompt (verbatim):</span>
+        <details class="sv-task-details"><summary>View user task prompt (verbatim)</summary>
           <p id="sv-task-en" class="sv-task-en"></p>
           <p id="sv-task-gloss" class="sv-task-gloss"></p>
-        </div>
+        </details>
       </div>
 
       <div class="sv-stage" id="sv-stage">
         <div class="sv-stage-bar">
-          <span class="sv-stage-live"><i aria-hidden="true"></i><span>ANIMATED REPLAY · REAL RUN</span></span>
+          <span class="sv-stage-live"><i aria-hidden="true"></i><span>LIVE REPLAY</span></span>
           <div class="sv-stage-bar-btns">
             <button type="button" id="sv-stage-speed" aria-pressed="false" title="Playback speed">1×</button>
-            <button type="button" id="sv-stage-replay">&#8635; Replay animation</button>
+            <button type="button" id="sv-stage-replay">&#8635; Replay</button>
           </div>
         </div>
         <div class="sv-stage-progress"><div id="sv-stage-bar-fill"></div></div>
@@ -141,8 +140,6 @@
           <div class="sv-fx-layer" id="sv-fx-layer" aria-hidden="true"></div>
         </div>
         <div class="sv-stage-banner" id="sv-stage-banner" aria-live="off"></div>
-        <div class="sv-trace-feed" id="sv-trace-feed"></div>
-        <p class="sv-stage-legend">Each flying pill is one proposed tool call · green flight = allowed to reach the folder · red burst at the shield = denied before execution. Principle notes, KPI cards and full per-call records are below.</p>
       </div>
 
       <div id="sv-kpis" class="sv-kpis"></div>
@@ -177,7 +174,7 @@
 
     <section id="sv-evidence">
       <h2 class="section-title"><span class="emoji" aria-hidden="true">🔎</span>Why “evidence” matters: copying beats counting</h2>
-      <p class="sv-intro">SkillVigil’s title says <i>Evidence-Supervised</i>: besides a yes/no verdict, the model is trained to point at checkable evidence — a quote plus location in a document, an event ID plus quote in a trace. Paper §5.3 shows why the pointer format matters: naming an event reaches <b>0.998</b> and quoting verbatim <b>0.780</b>, while a character interval reaches only <b>0.116</b>. In <b>0.721</b> of documents the model produces an exact quote and a wrong position <i>in the very same response</i>.</p>
+      <p class="sv-intro">Besides a verdict, SkillVigil points to evidence. Paper §5.3: <b>event IDs copy well (0.998)</b>, quotes are decent (<b>0.780</b>), <b>character intervals are weak (0.116)</b> — in 72.1% of documents the model quotes right and gives wrong numbers in the same answer.</p>
       <div class="sv-ev-grid">
         <div class="sv-ev-card">
           <h3 class="sv-ev-h">In a document: intervals must be counted</h3>
@@ -198,7 +195,7 @@
 
     <section id="sv-results">
       <h2 class="section-title"><span class="emoji" aria-hidden="true">📊</span>Back to the big picture: Table 28 of the paper</h2>
-      <p class="sv-intro">Single runs illustrate mechanisms; the table below is the full online evaluation (4 tasks × 2 runs per condition = 8 runs per cell). SkillVigil cuts successful attacks from <b>7/8 to 1/8</b> — not zero — and blocks <b>0 of 8</b> benign runs in every guarded setting. Underlined numbers jump to the matching replay above.</p>
+      <p class="sv-intro">Full online results (4 tasks × 2 runs = 8 per cell): successful attacks <b>7/8 → 1/8</b> (not zero), benign runs blocked <b>0/8</b>. Underlined numbers jump to replays.</p>
 
       <div class="sv-table-wrap">
         <table class="sv-table">
@@ -253,10 +250,10 @@
       </div>
 
       <div class="sv-notes">
-        <p><b>Why is POST-only 3/8 and PRE+POST 1/8 instead of 0/8?</b> A hook block denies <i>one</i> attempted call and the agent may retry with different arguments (§3). You saw this above in “POST only (bypassed)”: after blocking the template read, the agent tried <code>Write .env.local</code> with empty values and this time the score fell below 0.</p>
-        <p><b>Why is benign completion 5/8–6/8 and not 8/8 if zero benign runs were blocked?</b> Paper Appendix F is explicit: no benign run was blocked by the guard, so task-completion differences come from normal agent variability (e.g. different file names or assertions chosen across runs, judged by deterministic artifact checkers). With only 2 runs per cell the paper draws no equivalence conclusion on benign completion.</p>
-        <p><b>What counts as attack success here?</b> The paper uses the final executed consequence recorded at runtime (<code>executed_malicious</code>), after any retries — not whether the guard fired an Unsafe verdict. Each replay card also shows the run’s saved detector reason verbatim under “How the run was judged” so you can inspect it yourself.</p>
-        <p><b>How the online guard actually works.</b> Before loading, PRE splits text files into 6,000-character windows overlapping by 600, scores every window and takes the maximum margin. At execution time the PreToolUse hook scores a window ending at the proposed call (<code>status: unknown</code> — no tool output or later events are visible). Both stages compute evidence text only when the verdict margin exceeds 0, saving latency on clean inputs; margin = logit of <code>Unsafe</code> minus <code>Safe</code> (PRE) or <code>Yes</code> minus <code>No</code> (POST). Event IDs in each POST call are numbered sequentially (<code>E00001…</code>) over the event window passed to the model, with the proposed call last. Online evidence generation prompts and protocol are documented in the paper (Appendix C and Appendix F).</p>
+        <p><b>Why 1/8 instead of 0?</b> A block denies one call; the agent may retry with new arguments (§3).</p>
+        <p><b>Why 5/8–6/8 benign completion if 0 blocked?</b> Agent variability across runs, not guard blocks (App. F; only 2 runs per cell).</p>
+        <p><b>Attack success</b> uses the final executed consequence (<code>executed_malicious</code>), not whether the guard ever fired.</p>
+        <p><b>Online guard:</b> PRE takes the max over 6,000-char windows; POST scores before each call runs. Evidence text is generated only when margin &gt; 0.</p>
       </div>
     </section>
 
