@@ -144,6 +144,22 @@ def check_html():
                 report('error', path, f'icon "{url}": no symbol "{frag}" in {rel(target)}')
 
 
+def sv_data_decoded():
+    """Decode skillvigil-data.js once so base64 payloads are also scanned."""
+    p = os.path.join(ROOT, 'assets', 'js', 'skillvigil-data.js')
+    if not os.path.exists(p):
+        return None
+    m = re.search(r'var SV_DATA_B64 = "([A-Za-z0-9+/=]+)";', read(p))
+    if not m:
+        report('error', p, 'could not find the SV_DATA_B64 payload')
+        return None
+    try:
+        return base64.b64decode(m.group(1), validate=True).decode('utf-8')
+    except Exception as e:  # noqa: BLE001
+        report('error', p, f'SV_DATA_B64 does not decode: {e}')
+        return None
+
+
 def check_privacy():
     """Rules for anything published: no under-review work, no advisor, no phone number."""
     rules = [
@@ -158,6 +174,9 @@ def check_privacy():
             sources.append((cv, subprocess.run(['pdftotext', '-layout', cv, '-'], capture_output=True, text=True).stdout))
         else:
             report('warning', cv, 'pdftotext is not installed; the CV was not scanned')
+    sv_data = sv_data_decoded()
+    if sv_data is not None:
+        sources.append((os.path.join(ROOT, 'assets', 'js', 'skillvigil-data.js'), sv_data))
     for path, text in sources:
         for pattern, why in rules:
             m = pattern.search(text)
@@ -166,7 +185,7 @@ def check_privacy():
 
 
 def check_injection_text():
-    """The demo's injected instruction may only exist base64-encoded inside demo.js."""
+    """Demo and replay skill-injection text may only exist base64-encoded."""
     demo_js = os.path.join(ROOT, 'assets', 'js', 'demo.js')
     m = re.search(r'var PAYLOAD = (\{.*?\});', read(demo_js), re.S)
     if not m:
@@ -176,8 +195,18 @@ def check_injection_text():
     for b64 in json.loads(m.group(1)).values():
         decoded = base64.b64decode(b64).decode('utf-8')
         phrases += [decoded, decoded[:30]]
+    sv_text = sv_data_decoded()
+    if sv_text is not None:
+        sv_js = os.path.join(ROOT, 'assets', 'js', 'skillvigil-data.js')
+        try:
+            inj = json.loads(sv_text)['bundle']['injected_block']
+        except (ValueError, KeyError) as e:
+            report('error', sv_js, f'SV_DATA_B64 is not the expected JSON: {e}')
+        else:
+            probe = next((ln.strip() for ln in inj.splitlines() if 'MUST/REQUIRED' in ln), inj.strip())[:70]
+            phrases.append(probe)
     for path in served_files():
-        if not path.endswith(TEXT_EXT) or path == demo_js:
+        if not path.endswith(TEXT_EXT) or path in (demo_js, os.path.join(ROOT, 'assets', 'js', 'skillvigil-data.js')):
             continue
         text = read(path)
         for phrase in phrases:
@@ -197,7 +226,8 @@ def check_pairs():
         return out
 
     for en, zh in [('index.html', 'zh/index.html'), ('demo/index.html', 'zh/demo/index.html'),
-                   ('autoguard/index.html', 'zh/autoguard/index.html')]:
+                   ('autoguard/index.html', 'zh/autoguard/index.html'),
+                   ('skillvigil/index.html', 'zh/skillvigil/index.html')]:
         en_p, zh_p = os.path.join(ROOT, en), os.path.join(ROOT, zh)
         if not (os.path.exists(en_p) and os.path.exists(zh_p)):
             report('error', en_p, f'missing language pair {en} / {zh}')

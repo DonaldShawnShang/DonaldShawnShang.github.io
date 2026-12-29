@@ -7,8 +7,10 @@ Plain static HTML/CSS in the AcadHomepage style (no build step, no external CDNs
 ```
 index.html                 English page  (/)
 zh/index.html              Chinese page  (/zh/)
+skillvigil/index.html      SkillVigil interactive replay page (/skillvigil/ and /zh/skillvigil/)
 assets/css/style.css       styles; colour tokens for light / dark at the top
 assets/js/main.js          theme toggle, BibTeX toggle/copy, nav highlight
+assets/js/skillvigil-*.js  replay interaction and base64-encoded recorded run data
 assets/img/icons.svg       icon sprite (Font Awesome Free 6.6.0, CC BY 4.0)
 assets/img/                avatar, favicon, paper overview figures
 assets/cv/                 public CV (PDF)
@@ -28,8 +30,8 @@ Preview locally with `python3 -m http.server` from the repo root, then commit an
 
 - internal links, images and icon references exist; in-page anchors exist; HTML tags are balanced; JSON-LD parses
 - no PowerPoint (`.pptx`) files are published; slides are served as PDF only
-- nothing published (pages, llms.txt, CV PDF) leaks under-review papers, a phone number, or other details the owner keeps off the site
-- the prompt-injection demo text never appears as plain text (only base64 inside `demo.js`)
+- nothing published (pages, llms.txt, CV PDF, decoded replay data) leaks under-review papers, a phone number, or other details the owner keeps off the site
+- the prompt-injection demo text and SkillVigil replay's poisoned SKILL.md instruction never appear as plain text (base64 only, decoded locally by the browser)
 - English and Chinese pages have the same sections, item counts and external links
 - `llms.txt` matches the homepage (email, ORCID, DOI, paper titles) and its site links exist
 - `sitemap.xml`, `robots.txt` and `.well-known/security.txt` (fails when expired, warns 60 days ahead)
