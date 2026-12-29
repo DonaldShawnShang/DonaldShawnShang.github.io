@@ -473,7 +473,6 @@
     }
     else if (e.key === 'ArrowUp') { if (hIdx > 0) { hIdx--; input.value = history[hIdx]; } e.preventDefault(); updateGhost(); }
     else if (e.key === 'ArrowDown') { if (hIdx < history.length) { hIdx++; input.value = history[hIdx] || ''; } e.preventDefault(); updateGhost(); }
-    else if (e.key === 'Escape') { close(); }
     else if ((e.key === 'l' || e.key === 'L') && e.ctrlKey) { e.preventDefault(); out.innerHTML = ''; }
     else if ((e.key === 'c' || e.key === 'C') && e.ctrlKey && !window.getSelection().toString() && input.selectionStart === input.selectionEnd) {
       e.preventDefault(); line(setPrompt() + ' ' + input.value + '^C', 'term-echo'); input.value = ''; updateGhost(); scroll();
@@ -485,6 +484,7 @@
     FS = buildFS();
     overlay = document.createElement('div');
     overlay.className = 'term';
+    overlay.id = 'term-dialog';
     overlay.hidden = true;
     overlay.innerHTML =
       '<div class="term-window" role="dialog" aria-modal="true" aria-label="Terminal">' +
@@ -507,6 +507,19 @@
     ghostRest = overlay.querySelector('.term-ghost-rest');
     overlay.querySelector('.term-close').addEventListener('click', close);
     overlay.addEventListener('click', function (e) { if (e.target === overlay) close(); });
+    overlay.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab' || e.defaultPrevented) return;
+      var items = Array.prototype.filter.call(overlay.querySelectorAll('button, a[href], input'), function (el) {
+        return !el.disabled && el.offsetParent !== null;
+      });
+      if (!items.length) return;
+      var first = items[0], last = items[items.length - 1];
+      if (e.shiftKey && (document.activeElement === first || !overlay.contains(document.activeElement))) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && (document.activeElement === last || !overlay.contains(document.activeElement))) {
+        e.preventDefault(); first.focus();
+      }
+    });
     // focus the prompt on click, but never while the visitor is selecting text to copy
     overlay.querySelector('.term-body').addEventListener('click', function (e) {
       if (window.getSelection().toString() || e.target.closest('button')) return;
@@ -524,26 +537,37 @@
   }
 
   function open() {
+    if (overlay && !overlay.hidden) { input.focus(); return; }
     if (!overlay) build();
     lastFocus = document.activeElement;
     overlay.hidden = false;
     document.documentElement.classList.add('term-open');
+    if (btn) btn.setAttribute('aria-expanded', 'true');
     input.focus();
     updateGhost();
   }
 
   function close() {
-    if (!overlay) return;
+    if (!overlay || overlay.hidden) return;
     overlay.hidden = true;
     document.documentElement.classList.remove('term-open');
-    if (lastFocus && lastFocus.focus) lastFocus.focus();
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    if (lastFocus && lastFocus.focus && !overlay.contains(lastFocus)) lastFocus.focus();
+    else if (btn) btn.focus();
   }
 
   var btn = document.getElementById('term-toggle');
-  if (btn) btn.addEventListener('click', function () { overlay && !overlay.hidden ? close() : open(); });
+  if (btn) {
+    btn.setAttribute('aria-controls', 'term-dialog');
+    btn.addEventListener('click', function () { overlay && !overlay.hidden ? close() : open(); });
+  }
   document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && overlay && !overlay.hidden) { e.preventDefault(); close(); return; }
     var t = e.target;
     var typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
-    if (e.key === '`' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); open(); }
+    if (e.key === '`' && !typing && !e.metaKey && !e.ctrlKey && !e.altKey) {
+      e.preventDefault();
+      if (overlay && !overlay.hidden) close(); else open();
+    }
   });
 })();

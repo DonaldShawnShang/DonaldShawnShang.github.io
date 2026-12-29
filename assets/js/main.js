@@ -15,17 +15,42 @@
   }
 
   // BibTeX toggle + copy
+  function legacyCopy(text) {
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) resolve(); else reject(new Error('copy failed'));
+    });
+  }
+  function writeClipboard(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text).catch(function () { return legacyCopy(text); });
+    }
+    return legacyCopy(text);
+  }
   document.querySelectorAll('[data-bib]').forEach(function (btn) {
     var box = document.getElementById(btn.dataset.bib);
+    if (!box) return;
     btn.addEventListener('click', function () {
       box.hidden = !box.hidden;
       btn.setAttribute('aria-expanded', String(!box.hidden));
     });
     var copy = box.querySelector('.copy');
     copy.addEventListener('click', function () {
-      navigator.clipboard.writeText(box.querySelector('pre').textContent).then(function () {
+      writeClipboard(box.querySelector('pre').textContent).then(function () {
         var label = copy.textContent;
         copy.textContent = copy.dataset.done;
+        setTimeout(function () { copy.textContent = label; }, 1500);
+      }, function () {
+        var label = copy.textContent;
+        copy.textContent = document.documentElement.lang.indexOf('zh') === 0 ? '复制失败' : 'Copy failed';
         setTimeout(function () { copy.textContent = label; }, 1500);
       });
     });

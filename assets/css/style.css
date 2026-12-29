@@ -811,6 +811,12 @@ main > section:last-child { margin-bottom: 0; }
 
 /* ---------- AutoGuard project page ---------- */
 
+.page-single {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 28px 32px 24px;
+}
+
 .ag-head { margin-bottom: 24px; }
 .ag-kicker {
   margin: 0 0 6px;
@@ -1258,6 +1264,7 @@ kbd {
   .site-title { display: none; }
   .nav a { padding: 6px 8px; }
   .page { padding: 20px 18px 16px; }
+  .page-single { padding: 20px 18px 16px; }
   .profile { grid-template-columns: 92px minmax(0, 1fr); column-gap: 16px; }
   .avatar { width: 92px; height: 92px; }
   .profile-name { font-size: 1.3rem; }

@@ -383,7 +383,7 @@
     var btns = document.createElement('div');
     btns.className = 'ag-scen-btns';
     row.appendChild(btns);
-    Object.keys(SCEN).forEach(function (key) {
+    Object.keys(SCEN).sort(function (a, b) { return SCEN[a].cls - SCEN[b].cls; }).forEach(function (key) {
       if (SCEN[key].group !== g[0]) return;
       var b = document.createElement('button');
       b.type = 'button';

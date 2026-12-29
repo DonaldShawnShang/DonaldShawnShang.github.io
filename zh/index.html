@@ -24,6 +24,32 @@
   <link rel="alternate" type="text/markdown" href="/llms.txt" title="Profile for AI agents (llms.txt)">
   <link rel="stylesheet" href="/assets/css/style.css">
   <script>try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "@id": "https://donaldshawnshang.github.io/#person",
+    "name": "Wentao Shang",
+    "alternateName": ["Donald Shang", "尚文韬", "Shang Wentao"],
+    "url": "https://donaldshawnshang.github.io/zh/",
+    "email": "mailto:shangwentao3@outlook.com",
+    "affiliation": [
+      { "@type": "CollegeOrUniversity", "name": "Sun Yat-sen University" },
+      { "@type": "ResearchOrganization", "name": "Pengcheng Laboratory" }
+    ],
+    "jobTitle": "Doctoral student (D.Eng.)",
+    "description": "人工智能安全与大模型智能体安全方向研究者，正在寻找人工智能与智能体安全方向的研究实习。",
+    "knowsAbout": ["AI security", "LLM agent security", "Prompt injection", "Intrusion detection", "In-vehicle network security"],
+    "alumniOf": { "@type": "CollegeOrUniversity", "name": "Beijing Jiaotong University" },
+    "sameAs": [
+      "https://github.com/DonaldShawnShang",
+      "https://www.linkedin.com/in/wentao-shang-03331a340/",
+      "https://scholar.google.com/citations?user=Pp3daJAAAAAJ",
+      "https://orcid.org/0009-0003-8644-8163"
+    ]
+  }
+  </script>
   <!-- Google Analytics 4: replace G-XXXXXXXXXX with the Measurement ID, then remove the comment markers.
   <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
   <script>window.dataLayer = window.dataLayer || []; function gtag(){dataLayer.push(arguments);} gtag('js', new Date()); gtag('config', 'G-XXXXXXXXXX');</script>
@@ -47,7 +73,7 @@
       </nav>
       <div class="toggles">
         <a class="toggle" href="/" lang="en" hreflang="en" title="English version">EN</a>
-        <button type="button" class="toggle mono" id="term-toggle" aria-label="打开终端" title="终端（按 ` 键）">&gt;_</button>
+        <button type="button" class="toggle mono" id="term-toggle" aria-label="打开终端" aria-expanded="false" title="终端（按 ` 键）">&gt;_</button>
         <button type="button" class="toggle" id="theme-toggle" aria-label="切换浅色 / 深色模式" title="浅色 / 深色">
           <svg class="icon i-moon" aria-hidden="true"><use href="/assets/img/icons.svg#i-moon"/></svg>
           <svg class="icon i-sun" aria-hidden="true"><use href="/assets/img/icons.svg#i-sun"/></svg>
@@ -124,9 +150,9 @@
             <h3 class="paper-title"><a href="https://openreview.net/forum?id=pzCUvyTTsN">SkillVigil: Evidence-Supervised Guardrails Against Skill Injection in LLM Agents</a></h3>
             <p class="paper-authors"><span class="me">Wentao&nbsp;Shang</span>, Jiawei&nbsp;Zhang, Yuheng&nbsp;Zhang, Weihong&nbsp;Han, Shuyuan&nbsp;Jin</p>
             <p class="paper-venue"><a href="https://iclr.cc/Conferences/2027"><i>International Conference on Learning Representations</i></a> (ICLR 2027)<span class="tag">Poster</span></p>
-            <p class="paper-tldr"><b>简介：</b>SkillVigil 用同一个模型在运行前筛查第三方技能中的注入指令，运行后审计智能体日志，标出相关的工具调用并引用原文作为证据。</p>
+            <p class="paper-tldr"><b>简介：</b>SkillVigil 用同一个模型在运行前筛查第三方技能中的注入指令，运行后审计智能体日志，标出相关的工具调用并引用原文作为证据。作为智能体钩子在线部署时，成功攻击从 7/8 降至 1/8，且没有良性运行被误拦。</p>
             <p class="paper-links">
-              <a href="https://openreview.net/pdf?id=pzCUvyTTsN">Paper</a><span class="sep">|</span><a href="https://openreview.net/forum?id=pzCUvyTTsN">OpenReview</a><span class="sep">|</span><wbr><a href="/assets/slides/SkillVigil_slides_zh.pdf" hreflang="zh-CN" title="在线阅读中文幻灯片（PDF，13 页）">Slides</a><span class="sep">|</span><wbr><button type="button" data-bib="bib-skillvigil" aria-expanded="false" aria-controls="bib-skillvigil">BibTeX</button>
+              <a href="https://openreview.net/pdf?id=pzCUvyTTsN">Paper</a><span class="sep">|</span><a href="https://openreview.net/forum?id=pzCUvyTTsN">OpenReview</a><span class="sep">|</span><wbr><a href="https://github.com/DonaldShawnShang/SkillVigil">Code</a><span class="sep">|</span><wbr><a href="/assets/slides/SkillVigil_slides_zh.pdf" hreflang="zh-CN" title="在线阅读中文幻灯片（PDF，13 页）">Slides</a><span class="sep">|</span><wbr><button type="button" data-bib="bib-skillvigil" aria-expanded="false" aria-controls="bib-skillvigil">BibTeX</button>
             </p>
             <div class="bibtex" id="bib-skillvigil" hidden>
               <button type="button" class="copy" data-done="已复制">复制</button>

@@ -9,15 +9,42 @@
   <link rel="canonical" href="https://donaldshawnshang.github.io/zh/autoguard/">
   <link rel="alternate" hreflang="en" href="https://donaldshawnshang.github.io/autoguard/">
   <link rel="alternate" hreflang="zh-CN" href="https://donaldshawnshang.github.io/zh/autoguard/">
+  <link rel="alternate" hreflang="x-default" href="https://donaldshawnshang.github.io/autoguard/">
+  <meta property="og:type" content="website">
   <meta property="og:title" content="AutoGuard · Computer Networks 2026">
   <meta property="og:description" content="AutoGuard（Computer Networks 2026）：面向车载以太网的统一、轻量级跨层入侵检测。动画讲解、分词演示与主要结果。">
+  <meta property="og:url" content="https://donaldshawnshang.github.io/zh/autoguard/">
   <meta property="og:image" content="https://donaldshawnshang.github.io/assets/img/autoguard-overview.webp">
   <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/css/style.css">
   <script>try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}</script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "ScholarlyArticle",
+    "@id": "https://doi.org/10.1016/j.comnet.2026.112394",
+    "headline": "AutoGuard: Unified and Lightweight Cross-Layer Intrusion Detection for Automotive Ethernet via Contextual Traffic Analysis",
+    "author": [
+      { "@type": "Person", "name": "Wentao Shang", "@id": "https://donaldshawnshang.github.io/#person" },
+      { "@type": "Person", "name": "Shuyuan Jin" },
+      { "@type": "Person", "name": "Weihong Han" }
+    ],
+    "datePublished": "2026-05",
+    "isPartOf": {
+      "@type": "PublicationVolume",
+      "volumeNumber": "286",
+      "isPartOf": { "@type": "Periodical", "name": "Computer Networks", "issn": "1389-1286" }
+    },
+    "pageStart": "112394",
+    "doi": "10.1016/j.comnet.2026.112394",
+    "url": "https://donaldshawnshang.github.io/zh/autoguard/"
+  }
+  </script>
 </head>
 <body>
+  <a class="skip-link" href="#main">跳到正文</a>
+
   <header class="masthead">
     <div class="masthead-inner">
       <a class="site-title" href="/zh/">尚文韬 Wentao Shang</a>
@@ -60,7 +87,7 @@
       </div>
     </header>
 
-    <p class="ag-tldr"><b>简介：</b> 用一个字节级 Transformer 统一检测 TSN、CAN-over-UDP 与 SOME/IP 流量中的攻击，并蒸馏压缩约 90 倍（132M &rarr; 1.5M 参数）以便车载部署。</p>
+    <p class="ag-tldr"><b>简介：</b>用一个字节级 Transformer 统一检测 TSN、CAN-over-UDP 与 SOME/IP 流量中的攻击，并蒸馏压缩约 90 倍（132M &rarr; 1.5M 参数）以便车载部署。</p>
     <p class="ag-coverage">覆盖范围：TSN（AVTP/gPTP）、CAN-over-UDP 和 SOME/IP 上的 11 种攻击；合并数据集共 1,474,294 个标注样本。</p>
 
     <section>
@@ -84,7 +111,7 @@
         </ol>
         <p class="ag-caption" aria-live="polite" data-caption></p>
         <div hidden>
-          <span data-cap>选择一个示例窗口，点击"播放"；也可以点"下一步"逐个阶段查看。</span>
+          <span data-cap>选择一个示例窗口，点击“播放”；也可以点“下一步”逐个阶段查看。</span>
           <span data-cap>宽度 w = 5 的窗口在混合车载流量上逐包滑动（步长为 1）。AutoGuard 对每个窗口做一次判断。</span>
           <span data-cap>去掉各层协议头，每个包只保留传输层载荷。这些载荷按时间顺序拼接成一条字节序列，长度上限为 L_max 字节。</span>
           <span data-cap>每两个相邻字节组成一个词元：重叠的字节二元组，写成 4 位十六进制。不需要针对协议设计特征。</span>
