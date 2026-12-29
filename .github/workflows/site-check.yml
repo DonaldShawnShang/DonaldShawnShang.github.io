@@ -35,6 +35,8 @@ jobs:
           fail: true
           # bjtu.edu.cn omits the GeoTrust G2 intermediate certificate: browsers
           # fetch it via AIA, but Linux lychee fails with UnknownIssuer.
+          # ScienceDirect returns 400/403 to automated clients, and dblp serves
+          # an Anubis proof-of-work challenge (HTTP 202); links are valid in browsers.
           args: >-
             --no-progress
             --root-dir ${{ github.workspace }}
@@ -43,6 +45,8 @@ jobs:
             --accept 200,203,204,206,301,302,303,307,308,403,429
             --exclude 'linkedin\.com'
             --exclude 'bjtu\.edu\.cn'
+            --exclude 'sciencedirect\.com'
+            --exclude 'dblp\.org'
             --exclude '\.example(/|$)'
             --exclude 'googletagmanager\.com'
             --exclude 'mapmyvisitors\.com'
