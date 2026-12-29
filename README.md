@@ -12,7 +12,7 @@ assets/js/main.js          theme toggle, BibTeX toggle/copy, nav highlight
 assets/img/icons.svg       icon sprite (Font Awesome Free 6.6.0, CC BY 4.0)
 assets/img/                avatar, favicon, paper overview figures
 assets/cv/                 public CV (PDF)
-assets/slides/             Chinese slides for AutoGuard (PDF) and SkillVigil (PDF and PPTX)
+assets/slides/             Chinese slides for AutoGuard and SkillVigil (PDF only)
 assets/fonts/              self-hosted Plus Jakarta Sans (SIL OFL)
 ```
 
@@ -27,6 +27,7 @@ Preview locally with `python3 -m http.server` from the repo root, then commit an
 `scripts/check_site.py` runs on every push (GitHub Actions, `.github/workflows/site-check.yml`) and every Monday:
 
 - internal links, images and icon references exist; in-page anchors exist; HTML tags are balanced; JSON-LD parses
+- no PowerPoint (`.pptx`) files are published; slides are served as PDF only
 - nothing published (pages, llms.txt, CV PDF) leaks under-review papers, a phone number, or other details the owner keeps off the site
 - the prompt-injection demo text never appears as plain text (only base64 inside `demo.js`)
 - English and Chinese pages have the same sections, item counts and external links

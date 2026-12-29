@@ -256,6 +256,10 @@ def check_site_files():
     # robots.txt must point at the sitemap
     if f'Sitemap: {SITE}/sitemap.xml' not in read(os.path.join(ROOT, 'robots.txt')):
         report('error', os.path.join(ROOT, 'robots.txt'), 'missing the Sitemap line')
+    # slides are PDF only; never publish PowerPoint files
+    for path in served_files():
+        if path.lower().endswith('.pptx'):
+            report('error', path, 'PowerPoint files are not published; publish PDF slides only')
 
 
 def main():
