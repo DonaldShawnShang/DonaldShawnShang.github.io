@@ -113,6 +113,38 @@
         </div>
       </div>
 
+      <div class="sv-stage" id="sv-stage">
+        <div class="sv-stage-bar">
+          <span class="sv-stage-live"><i aria-hidden="true"></i><span>运行动画视口 · 真实记录回放</span></span>
+          <div class="sv-stage-bar-btns">
+            <button type="button" id="sv-stage-speed" aria-pressed="false" title="播放速度">1×</button>
+            <button type="button" id="sv-stage-replay">&#8635; 重播动画</button>
+          </div>
+        </div>
+        <div class="sv-stage-progress"><div id="sv-stage-bar-fill"></div></div>
+        <div class="sv-stage-canvas" id="sv-stage-canvas">
+          <svg class="sv-wires" id="sv-wires" aria-hidden="true">
+            <path class="sv-wire" data-link="bp"></path>
+            <path class="sv-wire" data-link="pa"></path>
+            <path class="sv-wire" data-link="ba"></path>
+            <path class="sv-wire" data-link="ap"></path>
+            <path class="sv-wire" data-link="ps"></path>
+            <path class="sv-wire" data-link="as"></path>
+          </svg>
+          <div class="sv-stage-nodes">
+            <div class="sv-node" id="sv-node-bundle"></div>
+            <div class="sv-node" id="sv-node-pre"></div>
+            <div class="sv-node" id="sv-node-agent"></div>
+            <div class="sv-node" id="sv-node-post"></div>
+            <div class="sv-node" id="sv-node-sandbox"></div>
+          </div>
+          <div class="sv-fx-layer" id="sv-fx-layer" aria-hidden="true"></div>
+        </div>
+        <div class="sv-stage-banner" id="sv-stage-banner" aria-live="off"></div>
+        <div class="sv-trace-feed" id="sv-trace-feed"></div>
+        <p class="sv-stage-legend">飞过的标签 = Agent 提出的一次工具调用 · 绿光飞到目录 = 放行执行 · 在盾牌处撞成火花 = 执行前拦截。下方的原理讲解、指标卡和逐条调用详情均保持不变。</p>
+      </div>
+
       <div id="sv-kpis" class="sv-kpis"></div>
 
       <div class="sv-controls">

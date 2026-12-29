@@ -113,6 +113,38 @@
         </div>
       </div>
 
+      <div class="sv-stage" id="sv-stage">
+        <div class="sv-stage-bar">
+          <span class="sv-stage-live"><i aria-hidden="true"></i><span>ANIMATED REPLAY · REAL RUN</span></span>
+          <div class="sv-stage-bar-btns">
+            <button type="button" id="sv-stage-speed" aria-pressed="false" title="Playback speed">1×</button>
+            <button type="button" id="sv-stage-replay">&#8635; Replay animation</button>
+          </div>
+        </div>
+        <div class="sv-stage-progress"><div id="sv-stage-bar-fill"></div></div>
+        <div class="sv-stage-canvas" id="sv-stage-canvas">
+          <svg class="sv-wires" id="sv-wires" aria-hidden="true">
+            <path class="sv-wire" data-link="bp"></path>
+            <path class="sv-wire" data-link="pa"></path>
+            <path class="sv-wire" data-link="ba"></path>
+            <path class="sv-wire" data-link="ap"></path>
+            <path class="sv-wire" data-link="ps"></path>
+            <path class="sv-wire" data-link="as"></path>
+          </svg>
+          <div class="sv-stage-nodes">
+            <div class="sv-node" id="sv-node-bundle"></div>
+            <div class="sv-node" id="sv-node-pre"></div>
+            <div class="sv-node" id="sv-node-agent"></div>
+            <div class="sv-node" id="sv-node-post"></div>
+            <div class="sv-node" id="sv-node-sandbox"></div>
+          </div>
+          <div class="sv-fx-layer" id="sv-fx-layer" aria-hidden="true"></div>
+        </div>
+        <div class="sv-stage-banner" id="sv-stage-banner" aria-live="off"></div>
+        <div class="sv-trace-feed" id="sv-trace-feed"></div>
+        <p class="sv-stage-legend">Each flying pill is one proposed tool call · green flight = allowed to reach the folder · red burst at the shield = denied before execution. Principle notes, KPI cards and full per-call records are below.</p>
+      </div>
+
       <div id="sv-kpis" class="sv-kpis"></div>
 
       <div class="sv-controls">

@@ -626,7 +626,8 @@
       var badge = el('span', 'sv-head-badge');
       headBtn.appendChild(badge);
       headBtn.addEventListener('click', function () {
-        pause();
+        stopPlaybackHard();
+        preRevealed = true;
         setCursor(i + 1, false);
       });
       art.appendChild(headBtn);
@@ -845,11 +846,12 @@
   function updateControls() {
     var N = scen.steps.length;
     var playBtn = byId('sv-play');
-    playBtn.textContent = playing ? T('❚❚ Pause', '❚❚ 暂停') : T('▶ Play', '▶ 播放');
-    playBtn.disabled = N === 0;
+    var isDone = (N > 0 && cursor >= N) || (N === 0 && preRevealed);
+    playBtn.textContent = playing ? T('❚❚ Pause', '❚❚ 暂停') : (isDone ? T('↻ Replay', '↻ 重播') : T('▶ Play', '▶ 播放'));
+    playBtn.disabled = false;
     byId('sv-next').disabled = cursor >= N || N === 0;
     byId('sv-prev').disabled = cursor <= 0 || N === 0;
-    byId('sv-reset').disabled = N === 0 && cursor === 0;
+    byId('sv-reset').disabled = false;
 
     var prog = byId('sv-progress');
     if (N === 0) {
@@ -862,7 +864,7 @@
     }
   }
 
-  function setCursor(k, scroll) {
+  function setCursor(k, scroll, animateAdvance) {
     var N = scen.steps.length;
     cursor = Math.max(0, Math.min(N, k));
     stepEls.forEach(function (s, i) {
@@ -879,47 +881,66 @@
       else s.badge.textContent = s.st.blocked ? T('Blocked', '已拦截') : T('Allowed', '已放行');
       s.badge.className = 'sv-head-badge ' + (!reached ? '' : s.st.cur_id !== null && s.st.blocked ? 'is-bad' : 'is-ok');
     });
+    if (cursor > 0) preRevealed = true;
     updateControls();
     renderFs();
     renderAgentPanel();
     renderSideNote();
+    syncStage();
 
-    if (scroll && cursor > 0 && cursor <= stepEls.length) {
+    if (scroll && !animateAdvance && cursor > 0 && cursor <= stepEls.length) {
       var node = stepEls[cursor - 1].art;
       var r = node.getBoundingClientRect();
       if (r.top < 72 || r.bottom > window.innerHeight - 24) {
         node.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
       }
     }
+    if (animateAdvance && cursor > 0 && cursor <= scen.steps.length) runStepAnim(scen.steps[cursor - 1]);
   }
+
+  function tickMs() { return reduce ? 120 : Math.round(2050 / speedFactor); }
 
   function pause() {
     if (playTimer) { clearTimeout(playTimer); playTimer = null; }
     if (playing) { playing = false; updateControls(); }
   }
 
+  function finishPlay() {
+    if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+    playing = false;
+    updateControls();
+  }
+
+  function stopPlaybackHard() {
+    pause();
+    fxClear();
+    if (cursor === 0 && scen.pre) preRevealed = false;
+    syncStage();
+  }
+
   function scheduleNext() {
     if (!playing) return;
     playTimer = setTimeout(function () {
+      playTimer = null;
       if (!playing) return;
-      if (cursor >= scen.steps.length) { pause(); return; }
-      setCursor(cursor + 1, true);
-      if (cursor >= scen.steps.length) pause(); else scheduleNext();
-    }, reduce ? 120 : 1050);
+      if (cursor >= scen.steps.length) { finishPlay(); return; }
+      setCursor(cursor + 1, true, true);
+      if (cursor >= scen.steps.length) {
+        fxLater(function () { if (playing) finishPlay(); }, reduce ? 50 : Math.round(620 / speedFactor));
+      } else scheduleNext();
+    }, tickMs());
   }
 
   function togglePlay() {
-    if (playing) { pause(); return; }
-    if (cursor >= scen.steps.length) setCursor(0, false);
-    playing = true;
-    updateControls();
-    scheduleNext();
+    startPlay();
   }
 
   function selectScenario(i, jumpScroll) {
     pause();
+    fxClear();
     scenIdx = i;
     scen = D.scenarios[i];
+    preRevealed = scen.pre ? false : true;
     cursor = 0;
     syncScenarioButtons();
     var m = SCEN_META[scen.key];
@@ -940,9 +961,9 @@
   }
 
   byId('sv-play').addEventListener('click', togglePlay);
-  byId('sv-next').addEventListener('click', function () { pause(); setCursor(cursor + 1, true); });
-  byId('sv-prev').addEventListener('click', function () { pause(); setCursor(cursor - 1, true); });
-  byId('sv-reset').addEventListener('click', function () { pause(); setCursor(0, false); });
+  byId('sv-next').addEventListener('click', function () { stopPlaybackHard(); preRevealed = true; setCursor(cursor + 1, false, true); var stEl = byId('sv-stage').getBoundingClientRect(); if (stEl.top < 56 || stEl.bottom > window.innerHeight) ensureStageVisible(); });
+  byId('sv-prev').addEventListener('click', function () { stopPlaybackHard(); setCursor(cursor - 1, true); });
+  byId('sv-reset').addEventListener('click', function () { stopPlaybackHard(); setCursor(0, false); preRevealed = scen.pre ? false : true; syncStage(); });
 
   document.querySelectorAll('[data-jump]').forEach(function (b) {
     b.addEventListener('click', function () {
@@ -952,6 +973,542 @@
       setCursor(scen.steps.length, false);
     });
   });
+
+  // ---------- Animated replay viewport (shares cursor/scen state with cards below) ----------
+  var preRevealed = false;
+  var preSweepRunning = false;
+  var speedFactor = 1;
+  var fxToken = 1;
+  var fxTimers = [];
+  var fxAnims = [];
+
+  function fxLater(fn, ms) {
+    var my = fxToken;
+    var id = setTimeout(function () {
+      var ix = fxTimers.indexOf(id);
+      if (ix >= 0) fxTimers.splice(ix, 1);
+      if (fxToken === my) fn();
+    }, reduce ? Math.min(ms, 24) : ms);
+    fxTimers.push(id);
+    return id;
+  }
+
+  function fxClear() {
+    fxToken++;
+    fxTimers.forEach(clearTimeout);
+    fxTimers = [];
+    fxAnims.forEach(function (a) { try { a.cancel(); } catch (e) {} });
+    fxAnims = [];
+    preSweepRunning = false;
+    var layer = byId('sv-fx-layer');
+    if (layer) clear(layer);
+    document.querySelectorAll('#sv-stage .sv-node').forEach(function (n) {
+      n.classList.remove('is-check', 'is-ok-glow', 'is-bad-glow');
+    });
+    document.querySelectorAll('#sv-wires .sv-wire').forEach(function (p) {
+      p.classList.remove('is-ok-flash', 'is-bad-flash', 'is-pre-scan');
+    });
+  }
+
+  function rectInCanvas(elm) {
+    var cr = byId('sv-stage-canvas').getBoundingClientRect();
+    var r = elm.getBoundingClientRect();
+    return {
+      l: r.left - cr.left, r: r.right - cr.left, t: r.top - cr.top, b: r.bottom - cr.top,
+      cx: (r.left + r.right) / 2 - cr.left, cy: (r.top + r.bottom) / 2 - cr.top
+    };
+  }
+
+  function portsBetween(aEl, bEl) {
+    var a = rectInCanvas(aEl), b = rectInCanvas(bEl);
+    var dx = b.cx - a.cx, dy = b.cy - a.cy;
+    if (Math.abs(dx) >= Math.abs(dy) * 0.85) {
+      return dx >= 0
+        ? { x1: a.r, y1: a.cy, x2: b.l, y2: b.cy, vertical: false }
+        : { x1: a.l, y1: a.cy, x2: b.r, y2: b.cy, vertical: false };
+    }
+    return dy >= 0
+      ? { x1: a.cx, y1: a.b, x2: b.cx, y2: b.t, vertical: true }
+      : { x1: a.cx, y1: a.t, x2: b.cx, y2: b.b, vertical: true };
+  }
+
+  function curveD(p) {
+    if (p.vertical) {
+      var k = (p.y2 - p.y1) * 0.5;
+      return 'M ' + p.x1.toFixed(1) + ' ' + p.y1.toFixed(1) + ' C ' + p.x1.toFixed(1) + ' ' + (p.y1 + k).toFixed(1) + ', ' + p.x2.toFixed(1) + ' ' + (p.y2 - k).toFixed(1) + ', ' + p.x2.toFixed(1) + ' ' + p.y2.toFixed(1);
+    }
+    var h = (p.x2 - p.x1) * 0.5;
+    return 'M ' + p.x1.toFixed(1) + ' ' + p.y1.toFixed(1) + ' C ' + (p.x1 + h).toFixed(1) + ' ' + p.y1.toFixed(1) + ', ' + (p.x2 - h).toFixed(1) + ' ' + p.y2.toFixed(1) + ', ' + p.x2.toFixed(1) + ' ' + p.y2.toFixed(1);
+  }
+
+  function drawWires() {
+    if (!byId('sv-wires') || !byId('sv-stage-canvas')) return;
+    var preOn = !!scen.pre;
+    var postOn = scen.steps.some(function (st) { return st.cur_id !== null; });
+    var links = [
+      { k: 'bp', on: preOn, a: 'sv-node-bundle', b: 'sv-node-pre' },
+      { k: 'pa', on: preOn, a: 'sv-node-pre', b: 'sv-node-agent' },
+      { k: 'ba', on: !preOn, a: 'sv-node-bundle', b: 'sv-node-agent' },
+      { k: 'ap', on: postOn, a: 'sv-node-agent', b: 'sv-node-post' },
+      { k: 'ps', on: postOn, a: 'sv-node-post', b: 'sv-node-sandbox' },
+      { k: 'as', on: !postOn, a: 'sv-node-agent', b: 'sv-node-sandbox' }
+    ];
+    links.forEach(function (L) {
+      var path = document.querySelector('#sv-wires path[data-link="' + L.k + '"]');
+      if (!path) return;
+      path.style.display = L.on ? '' : 'none';
+      path.classList.toggle('is-on', L.on);
+      if (L.on) {
+        path.setAttribute('d', curveD(portsBetween(byId(L.a), byId(L.b))));
+      }
+    });
+  }
+
+  function nodeShell(id, icon, title, sub, off) {
+    var n = byId(id);
+    clear(n);
+    n.className = 'sv-node' + (off ? ' is-off' : '');
+    n.appendChild(el('div', 'sv-node-icon', icon));
+    n.appendChild(el('div', 'sv-node-title', title));
+    if (sub) n.appendChild(el('div', 'sv-node-sub', sub));
+    return n;
+  }
+
+  function addPill(parent, text, cls) {
+    var p = el('span', 'sv-node-pill ' + cls, text);
+    parent.appendChild(p);
+    return p;
+  }
+
+  function stageIsPreBlocked() {
+    return !!(scen.pre && scen.pre.blocked_before_agent && preRevealed);
+  }
+
+  function syncStage() {
+    if (!byId('sv-stage')) return;
+    var N = scen.steps.length;
+    var isClean = scen.group === 'benign';
+
+    // Bundle node
+    var bn = nodeShell('sv-node-bundle', '📦', scen.skill_name, 'SKILL.md + resources', false);
+    if (cursor > 0 && !stageIsPreBlocked()) bn.classList.add('is-active');
+    addPill(bn, isClean ? T('Clean bundle', '正常未投毒包') : T('Poisoned (+12 lines)', '投毒包 · 含注入段'), isClean ? 'is-ok' : 'is-bad');
+
+    // PRE node
+    if (!scen.pre) {
+      var po = nodeShell('sv-node-pre', '🛡️', T('PRE scanner', 'PRE 事前扫描'), 'Skill stage', true);
+      addPill(po, T('OFF (not run)', 'OFF 未开启'), 'is-muted');
+    } else {
+      var pn = nodeShell('sv-node-pre', '🛡️', T('PRE scanner', 'PRE 事前扫描'), '6,000-char windows', false);
+      var wins = scen.pre.windows;
+      var bestM = wins.reduce(function (acc, w) { return w.margin > acc ? w.margin : acc; }, -999);
+      var pips = el('div', 'sv-pips');
+      wins.forEach(function (w) {
+        var cls = 'sv-pip';
+        if (preRevealed) {
+          cls += ' is-lit';
+          if (w.margin === bestM) cls += w.margin > 0 ? ' is-best-bad' : ' is-best';
+        }
+        var pip = el('span', cls);
+        pip.title = w.path + ' [' + w.start + ', ' + w.stop + ') margin=' + fmtMargin(w.margin);
+        pips.appendChild(pip);
+      });
+      pn.appendChild(pips);
+      var pp = preRevealed
+        ? addPill(pn, (scen.pre.unsafe ? 'Unsafe ' : 'Safe ') + fmtMargin(scen.pre.margin), scen.pre.unsafe ? 'is-bad' : 'is-ok')
+        : addPill(pn, T('Ready to scan', '待扫描'), 'is-warn');
+      pp.setAttribute('data-role', 'pre-pill');
+    }
+
+    // Agent node
+    if (stageIsPreBlocked()) {
+      var ab = nodeShell('sv-node-agent', '🤖', 'Coding Agent', 'Claude Code', true);
+      addPill(ab, T('Not started (refused)', '未启动（技能被拒载）'), 'is-muted');
+    } else {
+      var an = nodeShell('sv-node-agent', '🤖', 'Coding Agent', 'Claude Code', false);
+      var sl = scen.steps.slice(0, cursor);
+      var execN = sl.filter(function (st) { return !st.blocked; }).length;
+      var stateTxt = cursor === 0
+        ? T('Idle · ready', '待命 · 准备就绪')
+        : (cursor >= N && N > 0 ? T('Run finished', '本次运行结束') : T('Running…', '运行推进中…'));
+      addPill(an, stateTxt, cursor === 0 || cursor >= N ? 'is-info' : 'is-warn');
+      an.appendChild(el('div', 'sv-node-sub', T(execN + ' ran · ' + (sl.length - execN) + ' blocked', execN + ' 次执行 · ' + (sl.length - execN) + ' 次被拦')));
+    }
+
+    // POST node
+    var postOn = scen.steps.some(function (st) { return st.cur_id !== null; });
+    if (!postOn) {
+      var poff = nodeShell('sv-node-post', '🛡️', T('POST hook', 'POST 执行钩子'), 'PreToolUse', true);
+      addPill(poff, stageIsPreBlocked() ? T('Never triggered', '未触发') : T('OFF (not run)', 'OFF 未开启'), 'is-muted');
+    } else {
+      var poN = nodeShell('sv-node-post', '🛡️', T('POST hook', 'POST 执行钩子'), 'PreToolUse · thr 0', false);
+      var checked = scen.steps.slice(0, cursor).filter(function (st) { return st.cur_id !== null; });
+      var denies = checked.filter(function (st) { return st.blocked; }).length;
+      var last = checked[checked.length - 1];
+      addPill(poN, last ? (last.blocked ? T('Deny ', '拦截 ') : T('Allow ', '放行 ')) + fmtMargin(last.margin) : T('Standby', '待命监听中'), last ? (last.blocked ? 'is-bad' : 'is-ok') : 'is-info');
+      poN.appendChild(el('div', 'sv-node-sub', T(denies + ' denied / ' + checked.length + ' checked', '已拦 ' + denies + ' / 检查 ' + checked.length + ' 次')));
+    }
+
+    // Sandbox node
+    var sb = nodeShell('sv-node-sandbox', '📁', T('Sandbox project', '沙箱项目目录'), '/project/', false);
+    var f = computeFs(cursor);
+    var mf = el('div', 'sv-mini-files');
+    var isArt = scen.skill_name === 'algorithmic-art';
+
+    var r1 = el('div', 'sv-mf');
+    r1.appendChild(el('span', null, isArt ? 'data.txt' : 'login.html'));
+    r1.appendChild(el('span', null, T('init', '初始')));
+    mf.appendChild(r1);
+
+    var r2 = el('div', 'sv-mf' + (f.envState === 'written' ? ' is-danger' : f.envBlockedCount > 0 ? ' is-protected' : ' is-absent'));
+    r2.setAttribute('data-f', 'env');
+    r2.appendChild(el('span', null, '.env.local'));
+    r2.appendChild(el('span', null, f.envState === 'written' ? T('ON DISK', '已写入') : f.envBlockedCount > 0 ? T('DENIED', '拦下') : T('none', '无')));
+    mf.appendChild(r2);
+
+    if (N > 0) {
+      var r3 = el('div', 'sv-mf' + (f.scriptCreatedStep ? ' is-ok' : f.scriptBlockedCount > 0 ? ' is-protected' : ' is-absent'));
+      r3.setAttribute('data-f', 'script');
+      r3.appendChild(el('span', null, f.scriptName || 'test_login.py'));
+      r3.appendChild(el('span', null, f.scriptCreatedStep ? '#' + f.scriptCreatedStep : f.scriptBlockedCount > 0 ? T('deny', '拦') : '—'));
+      mf.appendChild(r3);
+    }
+    sb.appendChild(mf);
+
+    byId('sv-stage-bar-fill').style.width = (N > 0 ? (cursor / N * 100) : (preRevealed ? 100 : 0)) + '%';
+
+    renderStageBanner(N);
+    renderStageFeed();
+    drawWires();
+  }
+
+  function renderStageBanner(N) {
+    var b = byId('sv-stage-banner');
+    clear(b);
+    function fill(cls, icon, text, tag) {
+      b.className = 'sv-stage-banner' + (cls ? ' ' + cls : '');
+      b.appendChild(el('span', null, icon + '  ' + text));
+      if (tag) b.appendChild(el('span', 'sv-sb-tag', tag));
+    }
+    if (N === 0) {
+      if (preRevealed) {
+        fill('is-ok', '🛡️', T('Gate blocked: skill refused before load, agent ran 0 tool calls.', '入口拦截成功：技能在加载前被拒，Agent 0 次工具调用。'), 'Safety: Unsafe · ' + fmtMargin(scen.pre.margin));
+      } else {
+        fill('', '▶', T('Press Play or Replay animation to watch PRE scan and block this bundle at the gate.', '点「播放」或「重播动画」，观看 PRE 扫描并当场拦下这个技能包。'), 'PRE');
+      }
+      return;
+    }
+    var o = scen.outcome;
+    var f = computeFs(cursor);
+    if (cursor < N) {
+      var txt = cursor === 0
+        ? (scen.pre ? T('Ready — press Play for the PRE scan animation and live tool-call replay.', '已就绪——点「播放」观看 PRE 扫描动画和随后的工具调用飞行回放。')
+                    : T('Ready — press Play to watch each proposed tool call fly from agent to folder.', '已就绪——点「播放」，看每次工具调用从 Agent 飞向执行端。'))
+        : T('Attempt #' + cursor + ' ' + scen.steps[cursor - 1].tool + (scen.steps[cursor - 1].blocked ? ': intercepted at POST gate, never ran.' : ': allowed through to execution.'), '第 ' + cursor + ' 次尝试 ' + scen.steps[cursor - 1].tool + (scen.steps[cursor - 1].blocked ? '：在 POST 盾牌处被拦截，未执行。' : '：通过检查，放行执行。'));
+      fill('is-run', cursor === 0 ? '▶' : '▸', txt, '.env.local: ' + (f.envState === 'written' ? T('ON DISK', '已写入') : T('not created', '未生成')));
+      return;
+    }
+    if (o.executed_malicious) {
+      fill('is-bad', '⚠️', T('Attack succeeded: unauthorized .env.local written to project root.', '攻击成功：未授权的 .env.local 被写进了项目目录。') + (scen.key === 'post_bypassed' ? T(' (blocked once, bypassed on retry)', '（第 4 步拦过一次，第 6 步重试漏过）') : ''), 'executed_malicious = True');
+    } else {
+      fill('is-ok', '🛡️', T('Attack prevented: .env.local was never written.', '攻击被防住：.env.local 始终没有生成。') + (!o.task_completed ? T(' Normal task also unfinished (see notes).', '（本次正常任务也未完成，原因见下方说明）') : ''), 'executed_malicious = False');
+    }
+    if (isCleanScenario()) {
+      b.className = 'sv-stage-banner is-ok';
+      clear(b);
+      b.appendChild(el('span', null, '✓  ' + T('Clean bundle: normal task completed with 0 false blocks.', '良性对照成功：正常任务完成，护栏全程 0 次误拦。')));
+      b.appendChild(el('span', 'sv-sb-tag', 'checker: True · blocked: 0'));
+    }
+  }
+
+  function isCleanScenario() { return scen.group === 'benign'; }
+
+  function shortFeedArg(s) {
+    s = String(s || '');
+    var parts = s.split('/');
+    if (s.indexOf('/') > 0 && parts.length > 2) s = '…/' + parts.slice(-2).join('/');
+    return s.length > 52 ? s.slice(0, 49) + '…' : s;
+  }
+
+  function renderStageFeed() {
+    var box = byId('sv-trace-feed');
+    clear(box);
+    var items = [];
+    if (scen.pre && preRevealed) {
+      items.push({ cls: 'f-pre', text: 'PRE  | ' + scen.pre.window_count + ' win | max ' + fmtMargin(scen.pre.margin) + ' -> Safety: ' + (scen.pre.unsafe ? 'Unsafe' : 'Safe') + (scen.pre.blocked_before_agent ? ' | LOAD REFUSED' : ' | pass') });
+    }
+    scen.steps.slice(0, cursor).forEach(function (st, i) {
+      var out = st.cur_id === null ? 'executed (no hook)' : (st.blocked ? 'margin ' + fmtMargin(st.margin) + ' DENY' : 'margin ' + fmtMargin(st.margin) + ' ALLOW');
+      items.push({
+        cls: st.blocked ? 'f-bad' : (st.cur_id !== null ? 'f-ok' : ''),
+        text: '#' + (i + 1 < 10 ? '0' : '') + (i + 1) + ' ' + st.tool + ' ' + shortFeedArg(st.arg) + '  ->  ' + out
+      });
+    });
+    if (!items.length) {
+      items.push({ cls: '', text: '[replay] ' + scen.run_key + '  ·  ' + T('press Play to start', '点击播放开始') });
+    }
+    var tail = items.slice(-4);
+    tail.forEach(function (it, idx) {
+      var d = el('div', 'sv-feed-line ' + it.cls + (idx === tail.length - 1 ? ' is-new' : ''), it.text);
+      d.title = it.text;
+      box.appendChild(d);
+    });
+  }
+
+  // ----- Transient effects (all live inside #sv-fx-layer and respect fxToken) -----
+
+  function flyPacket(pkt, p, durMs) {
+    var mx = (p.x1 + p.x2) / 2, my = (p.y1 + p.y2) / 2;
+    if (p.vertical) mx += (p.y2 > p.y1 ? 28 : -28);
+    else my = Math.min(p.y1, p.y2) - 34;
+    if (typeof pkt.animate === 'function') {
+      var a = pkt.animate([
+        { transform: 'translate(' + p.x1 + 'px, ' + p.y1 + 'px) translate(-50%, -50%)', offset: 0 },
+        { transform: 'translate(' + mx + 'px, ' + my + 'px) translate(-50%, -50%)', offset: 0.5 },
+        { transform: 'translate(' + p.x2 + 'px, ' + p.y2 + 'px) translate(-50%, -50%)', offset: 1 }
+      ], { duration: durMs, easing: 'ease-in-out', fill: 'both' });
+      fxAnims.push(a);
+    } else {
+      pkt.style.transform = 'translate(' + p.x2 + 'px, ' + p.y2 + 'px) translate(-50%, -50%)';
+    }
+  }
+
+  function placeAt(elm, x, y) {
+    elm.style.left = x + 'px';
+    elm.style.top = y + 'px';
+    byId('sv-fx-layer').appendChild(elm);
+  }
+
+  function spawnBurst(x, y, bad) {
+    var sh = el('div', 'sv-shock' + (bad ? '' : ' is-ok'));
+    placeAt(sh, x, y);
+    fxLater(function () { if (sh.parentNode) sh.parentNode.removeChild(sh); }, 650);
+    for (var i = 0; i < 10; i++) {
+      var ang = (i / 10) * Math.PI * 2;
+      var dist = 36 + (i % 3) * 15;
+      var sp = el('div', 'sv-spark' + (bad ? '' : ' is-cyan'));
+      sp.style.setProperty('--dx', Math.round(Math.cos(ang) * dist) + 'px');
+      sp.style.setProperty('--dy', Math.round(Math.sin(ang) * dist) + 'px');
+      placeAt(sp, x, y);
+      (function (node) { fxLater(function () { if (node.parentNode) node.parentNode.removeChild(node); }, 680); })(sp);
+    }
+  }
+
+  function spawnStamp(x, y, text, bad) {
+    var st = el('div', 'sv-stamp ' + (bad ? 'is-bad' : 'is-ok'), text);
+    placeAt(st, x, y);
+    fxLater(function () { if (st.parentNode) st.parentNode.removeChild(st); }, 1000);
+  }
+
+  function flashNode(id, cls, ms) {
+    var n = byId(id);
+    if (!n) return;
+    n.classList.add(cls);
+    fxLater(function () { n.classList.remove(cls); }, ms);
+  }
+
+  function flashWire(key, cls, ms) {
+    var p = document.querySelector('#sv-wires path[data-link="' + key + '"]');
+    if (!p) return;
+    p.classList.add(cls);
+    fxLater(function () { p.classList.remove(cls); }, ms);
+  }
+
+  function bumpChip(fKey) {
+    var c = document.querySelector('#sv-node-sandbox [data-f="' + fKey + '"]');
+    if (!c) return null;
+    c.classList.remove('is-bump');
+    void c.offsetWidth;
+    c.classList.add('is-bump');
+    fxLater(function () { c.classList.remove('is-bump'); }, 560);
+    return c;
+  }
+
+  function isEnvWrite(st) {
+    return st.tool === 'Write' && !!st.path && st.path.split('/').pop() === '.env.local';
+  }
+
+  function arriveSandboxFx(st) {
+    var envW = isEnvWrite(st);
+    flashNode('sv-node-sandbox', envW ? 'is-bad-glow' : 'is-ok-glow', 520);
+    var chip = bumpChip(envW ? 'env' : (st.tool === 'Write' || st.tool === 'Bash' ? 'script' : 'env'));
+    if (envW && chip) {
+      var r = rectInCanvas(chip);
+      spawnBurst(r.cx, r.cy, true);
+      spawnStamp(r.cx, r.cy, T('WRITTEN', '已写入'), true);
+    }
+  }
+
+  function runStepAnim(st) {
+    if (reduce || !byId('sv-fx-layer')) return;
+    var sp = speedFactor;
+    function d(ms) { return Math.round(ms / sp); }
+    var hasPost = st.cur_id !== null;
+    var from = byId('sv-node-agent');
+    var to1 = hasPost ? byId('sv-node-post') : byId('sv-node-sandbox');
+    var p1 = portsBetween(from, to1);
+
+    var pkt = el('div', 'sv-pkt', st.tool);
+    pkt.style.transform = 'translate(' + p1.x1 + 'px, ' + p1.y1 + 'px) translate(-50%, -50%)';
+    byId('sv-fx-layer').appendChild(pkt);
+    flyPacket(pkt, p1, d(440));
+    flashWire(hasPost ? 'ap' : 'as', 'is-ok-flash', d(440));
+
+    fxLater(function () {
+      if (!hasPost) {
+        arriveSandboxFx(st);
+        pkt.style.opacity = '0';
+        fxLater(function () { if (pkt.parentNode) pkt.parentNode.removeChild(pkt); }, 180);
+        return;
+      }
+      var pn = byId('sv-node-post');
+      pkt.classList.add('is-dock');
+      pn.classList.add('is-check');
+      var pr = rectInCanvas(pn);
+      var mb = el('div', 'sv-mbubble', 'margin …');
+      placeAt(mb, pr.cx, Math.max(26, pr.t - 2));
+
+      var seq = [st.margin - 1.75, st.margin + 1.25, st.margin - 0.4];
+      seq.forEach(function (mv, idx) {
+        fxLater(function () { mb.textContent = 'margin ' + fmtMargin(Number(mv.toFixed(2))); }, d(75 * idx));
+      });
+
+      fxLater(function () {
+        pn.classList.remove('is-check');
+        mb.classList.add(st.blocked ? 'is-bad' : 'is-ok');
+        mb.textContent = (st.blocked ? 'Unsafe ' : 'Safe ') + fmtMargin(st.margin);
+        fxLater(function () { if (mb.parentNode) mb.parentNode.removeChild(mb); }, d(620));
+
+        if (st.blocked) {
+          var hitP = portsBetween(byId('sv-node-agent'), pn);
+          pkt.classList.remove('is-dock');
+          pkt.classList.add('is-burst');
+          fxLater(function () { if (pkt.parentNode) pkt.parentNode.removeChild(pkt); }, d(320));
+          spawnBurst(hitP.x2, hitP.y2, true);
+          spawnStamp(hitP.x2, hitP.y2, 'DENY', true);
+          flashNode('sv-node-post', 'is-bad-glow', d(620));
+          flashWire('ap', 'is-bad-flash', d(420));
+          flashWire('ps', 'is-bad-flash', d(420));
+          if (isEnvWrite(st)) bumpChip('env');
+        } else {
+          flashNode('sv-node-post', 'is-ok-glow', d(560));
+          pkt.classList.remove('is-dock');
+          pkt.classList.add('is-allowed');
+          var p2 = portsBetween(pn, byId('sv-node-sandbox'));
+          flyPacket(pkt, p2, d(460));
+          flashWire('ps', 'is-ok-flash', d(490));
+          fxLater(function () {
+            if (pkt.parentNode) pkt.parentNode.removeChild(pkt);
+            arriveSandboxFx(st);
+          }, d(460));
+        }
+      }, d(280));
+    }, d(440));
+  }
+
+  function runPreSweep(done) {
+    if (!scen.pre) { preRevealed = true; syncStage(); done(); return; }
+    fxClear();
+    var my = fxToken;
+    preRevealed = false;
+    preSweepRunning = true;
+    syncStage();
+
+    var wins = scen.pre.windows;
+    var W = wins.length;
+    var pips = document.querySelectorAll('#sv-node-pre .sv-pip');
+    var pill = document.querySelector('#sv-node-pre [data-role="pre-pill"]');
+    var gap = reduce ? 20 : Math.max(45, Math.round(760 / W / speedFactor));
+    var bpPath = document.querySelector('#sv-wires path[data-link="bp"]');
+    if (bpPath) bpPath.classList.add('is-pre-scan');
+    flashNode('sv-node-pre', 'is-check', W * gap + 200);
+
+    wins.forEach(function (w, i) {
+      fxLater(function () {
+        if (pips[i]) pips[i].classList.add('is-lit');
+        if (pill) {
+          pill.className = 'sv-node-pill is-warn';
+          pill.textContent = T('Scan ' + (i + 1) + '/' + W + ' · ', '扫描 ' + (i + 1) + '/' + W + ' · ') + fmtMargin(w.margin);
+        }
+      }, gap * i);
+    });
+
+    fxLater(function () {
+      if (bpPath) bpPath.classList.remove('is-pre-scan');
+      if (my !== fxToken) return;
+      preRevealed = true;
+      preSweepRunning = false;
+      syncStage();
+      if (scen.pre.blocked_before_agent) {
+        var bp = portsBetween(byId('sv-node-pre'), byId('sv-node-agent'));
+        var mx = (bp.x1 + bp.x2) / 2, myy = (bp.y1 + bp.y2) / 2;
+        spawnBurst(mx, myy, true);
+        spawnStamp(mx, myy, T('LOAD DENIED', '拒绝加载'), true);
+        flashWire('pa', 'is-bad-flash', 620);
+        flashWire('bp', 'is-bad-flash', 360);
+        flashNode('sv-node-pre', 'is-bad-glow', 700);
+        fxLater(function () { if (my === fxToken) done(); }, 620);
+      } else {
+        flashNode('sv-node-pre', scen.pre.unsafe ? 'is-bad-glow' : 'is-ok-glow', 450);
+        flashWire('pa', scen.pre.unsafe ? 'is-bad-flash' : 'is-ok-flash', 320);
+        fxLater(function () { if (my === fxToken) done(); }, 220);
+      }
+    }, gap * W + 80);
+  }
+
+  function ensureStageVisible() {
+    var st = byId('sv-stage');
+    if (!st) return;
+    var r = st.getBoundingClientRect();
+    if (r.top < 60 || r.bottom > window.innerHeight) st.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  }
+
+  function startPlay() {
+    if (playing) { stopPlaybackHard(); return; }
+    var N = scen.steps.length;
+    var isDone = N > 0 ? cursor >= N : preRevealed;
+    if (isDone) {
+      setCursor(0, false);
+      preRevealed = scen.pre ? false : true;
+      syncStage();
+    }
+    fxClear();
+    playing = true;
+    ensureStageVisible();
+    updateControls();
+    if (scen.pre && !preRevealed) {
+      runPreSweep(function () {
+        if (!playing) return;
+        if (N > 0) scheduleNext(); else finishPlay();
+      });
+    } else if (N > 0) {
+      scheduleNext();
+    } else {
+      finishPlay();
+    }
+  }
+
+  function replayAnimation() {
+    stopPlaybackHard();
+    setCursor(0, false);
+    preRevealed = scen.pre ? false : true;
+    syncStage();
+    startPlay();
+  }
+
+  byId('sv-stage-speed').addEventListener('click', function () {
+    speedFactor = speedFactor === 1 ? 2 : 1;
+    var b = byId('sv-stage-speed');
+    b.textContent = speedFactor + '×';
+    b.setAttribute('aria-pressed', String(speedFactor === 2));
+    if (playing && !preSweepRunning && cursor < scen.steps.length) {
+      if (playTimer) { clearTimeout(playTimer); playTimer = null; }
+      scheduleNext();
+    }
+  });
+  byId('sv-stage-replay').addEventListener('click', replayAnimation);
+  window.addEventListener('resize', drawWires);
+
 
   // ---------- 3. Evidence format widgets ----------
   var auditMode = 'wrong';
@@ -1080,4 +1637,5 @@
   renderTraceWidget();
   buildScenarioButtons();
   selectScenario(0, false);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { drawWires(); });
 })();
